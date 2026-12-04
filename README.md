@@ -64,4 +64,40 @@ O jogador avança pelos 4 níveis consecutivos. Se errar o intervalo ou estourar
 | **Nível 4** | Exatamente `1,000 s` | `4,000 s` |
 
 ### 2. Modo Multiplayer (`P2: Duo`)
-Ambos os jogadores têm até **10 segundos após o tempo alvo** para pressionar seus botões (caso contrário, a partida é cancelada por inatividade). O sistema calcula o erro absoluto ($\vert{}t_{alvo} - t_{jogador}\vert{}$) e atribui 1 ponto ao jogador mais preciso em
+Ambos os jogadores têm até **10 segundos após o tempo alvo** para pressionar seus botões (caso contrário, a partida é cancelada por inatividade). O sistema calcula o erro absoluto ($\vert{}t_{alvo} - t_{jogador}\vert{}$) e atribui 1 ponto ao jogador mais preciso em cada rodada:
+
+| Rodada | Tempo Alvo |
+| :---: | :--- |
+| **Nível 1** | `5,000 s` |
+| **Nível 2** | `4,000 s` |
+| **Nível 3** | `3,000 s` |
+| **Nível 4** | `1,000 s` |
+
+---
+
+## Estrutura do Código
+
+O firmware é modularizado em 4 arquivos na mesma pasta do sketch principal (`.ino`) para facilitar a manutenção e legibilidade:
+
+1. **Arquivo Principal (`Reage_Main.ino`):**
+   * Declaração de bibliotecas (`Wire.h`, `LiquidCrystal_I2C.h`), pinos, constantes, variáveis globais e a `enum gameState` (`MENU`, `SINGLEPLAYER`, `MULTIPLAYER`).
+   * Funções `setup()` (inicialização de periféricos e tela de carregamento) e `loop()` (leitura com detecção de borda de clique e controle da máquina de estados).
+2. **Avaliação de Resultados (`Avaliacao.ino`):**
+   * `rateSinglePlayer()`: Verifica vitória/derrota na rodada, controla LEDs/buzzer e avança de nível.
+   * `rateMultiplayer()`: Calcula margens de erro, exibe tempos individuais, atualiza o placar geral e determina o campeão após os 4 níveis.
+3. **Lógica de Tempos e Utilitários (`Logica_Tempos.ino`):**
+   * `diffCalculator()`: Calcula a diferença absoluta em milissegundos sem números negativos.
+   * `limFinalSingle()`, `checkHitSingle()` e `gainTimeTargetDuo()`: Parametrizam as regras temporais de cada nível.
+4. **Telas e Fluxo de Rodada (`Telas_Fluxo.ino`):**
+   * `showMenu()` e `backMenu()`: Gerenciam a interface inicial e o reset seguro das variáveis de estado.
+   * `startRound()`: Apresenta as instruções do nível, executa a contagem regressiva visual (LCD + alternância de LEDs) e registra o marco inicial `startTime = millis()`.
+
+---
+
+## Como Compilar e Executar
+
+1. Instale a **Arduino IDE** (versão 1.8.x ou 2.x).
+2. Instale a biblioteca **`LiquidCrystal I2C`** (por Frank de Brabander) através do Gerenciador de Bibliotecas (`Sketch > Incluir Biblioteca > Gerenciar Bibliotecas`).
+3. Coloque os 4 arquivos `.ino` dentro de uma única pasta com o mesmo nome do arquivo principal.
+4. Conecte o Arduino ao computador via cabo USB, selecione a **Placa** e a **Porta Serial (COM)** corretas em `Ferramentas` e clique em **Carregar (Upload)**.
+5. *(Opcional)* Caso o display acenda mas não exiba caracteres, ajuste o potenciômetro azul de contraste na parte traseira do módulo I2C ou verifique se o endereço I2C do seu módulo é `0x3F` em vez de `0x27`.
