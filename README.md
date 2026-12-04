@@ -23,7 +23,8 @@ O **REAGE!** desafia a noção de tempo e o reflexo dos jogadores através de **
 | 1x | LED Vermelho (5mm) | Feedback visual para P2 e erros |
 | 2x | Resistores 220Ω ou 330Ω | Limitação de corrente para os LEDs |
 | 1x | Buzzer Passivo/Ativo | Feedback sonoro de derrota/alerta |
-| — | Protoboard e Jumpers | Para interconexão dos circuitos |
+| 1x | Protoboard | Para interconexão dos circuitos |
+| 17x | Jumpers | Para conexão dos circutios |
 
 ---
 
