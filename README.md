@@ -1,77 +1,66 @@
-# ⏱️ Jogo de Tempo de Reação com Arduino
+# REAGE! — Jogo de Reflexo e Precisão Temporal com Arduino
 
-Este é um projeto interativo desenvolvido com Arduino Uno que testa os seus reflexos e a sua percepção de tempo. O jogo possui dois modos: um desafio solo (Singleplayer) com níveis de dificuldade progressiva, e um modo de duelo (Multiplayer) onde dois jogadores competem para ver quem tem a melhor precisão!
-
-Toda a interface do jogo (menus, placar e contagem regressiva) acontece pelo **Serial Monitor** da IDE do Arduino.
-
-## 🎮 Modos de Jogo
-
-### 1️⃣ Singleplayer (Modo Solo)
-O jogo diz um intervalo de tempo, inicia uma contagem regressiva e diz "VALENDO". Você deve esperar o tempo passar mentalmente e apertar o botão exatamente dentro da janela de tempo exigida.
-* **Nível 1:** Acertar entre 3 e 7 segundos.
-* **Nível 2:** Acertar entre 3 e 5 segundos.
-* **Nível 3:** Acertar entre 2,5 e 3 segundos.
-* **Nível 4:** Acertar cravado em 1 segundo (margem de 10 milissegundos).
-* *Feedback:* Se acertar, o LED Verde acende e você avança. Se errar, o LED Vermelho acende e o jogo acaba.
-
-### 2️⃣ Multiplayer (Modo Duo)
-Dois jogadores competem! O jogo informa um **Tempo Alvo** (ex: 5 segundos). Após o "VALENDO", ambos os jogadores devem tentar apertar os seus respectivos botões o mais próximo possível desse tempo.
-* Quem chegar mais perto do tempo (tiver o menor erro) marca 1 ponto.
-* Os tempos alvo diminuem a cada rodada, tornando o jogo mais difícil.
-* O sistema aguarda os dois jogadores apertarem para calcular o resultado.
+Projeto desenvolvido para a disciplina de **Sistemas Digitais**, consistindo em um jogo embarcado de reação e percepção de tempo implementado em **Arduino (C++)**. O sistema utiliza máquina de estados finitos (FSM), leitura de entradas digitais com detecção de borda, temporização não-bloqueante via `millis()` e feedback visual e sonoro em display LCD I2C, LEDs e buzzer.
 
 ---
 
-## 🛠️ Componentes Necessários
+## Visão Geral do Projeto
 
-Para montar este projeto, você vai precisar de:
-* 1x Placa Arduino (Uno, Mega, Nano, etc.)
-* 2x Botões (Push buttons)
-* 1x LED Vermelho
-* 1x LED Verde
-* 2x Resistores para os LEDs (ex: 220Ω ou 330Ω)
-* Protoboard e cabos Jumper
-
-*(Nota: O projeto utiliza os resistores de pull-up internos do próprio Arduino para os botões, dispensando o uso de resistores externos para eles).*
+O **REAGE!** desafia a noção de tempo e o reflexo dos jogadores através de **4 níveis progressivos** em dois modos de operação:
+* **Modo Singleplayer (Solo):** O jogador deve acionar seu botão dentro de uma janela de tempo cada vez mais estreita a cada nível, culminando no desafio final de acertar exatamente **1,000 segundo**.
+* **Modo Multiplayer (Duo):** Dois jogadores competem simultaneamente para ver quem consegue pressionar seu respectivo botão mais próximo do tempo alvo da rodada. Vence a rodada quem tiver a menor margem de erro absoluta.
 
 ---
 
-## 🔌 Esquema de Ligação (Hardware)
+## Componentes de Hardware (BOM)
 
-Conecte os componentes no Arduino seguindo a tabela abaixo:
-
-| Componente | Pino no Arduino | Observação |
-| :--- | :---: | :--- |
-| **Botão P1** (Player 1) | Pino Digital `2` | Ligar o outro pino do botão ao GND |
-| **Botão P2** (Player 2) | Pino Digital `3` | Ligar o outro pino do botão ao GND |
-| **LED Verde** | Pino Digital `7` | Ligar em série com resistor ao GND |
-| **LED Vermelho** | Pino Digital `8` | Ligar em série com resistor ao GND |
-
----
-
-## 🚀 Como Rodar o Projeto
-
-1. Faça a montagem do circuito conforme a tabela acima.
-2. Conecte o Arduino ao computador via cabo USB.
-3. Abra a IDE do Arduino e cole o código do projeto.
-4. Faça o **Upload** do código para a placa.
-5. Abra o **Serial Monitor** (Monitor Serial) clicando no ícone da lupa no canto superior direito.
-6. **MUITO IMPORTANTE:** Configure o *Baud Rate* do Serial Monitor para **9600 baud**.
-7. O menu principal aparecerá na tela.
-   * Aperte o botão do **Player 1** para iniciar o Singleplayer.
-   * Aperte o botão do **Player 2** para iniciar o Multiplayer.
+| Quantidade | Componente | Especificação / Observação |
+| :---: | :--- | :--- |
+| 1x | Placa Microcontroladora | Arduino Uno / Nano (ou compatível ATmega328P) |
+| 1x | Display LCD 16x2 | Com módulo adaptador I2C (Endereço padrão `0x27`) |
+| 2x | Push-Buttons (Chaves Tácteis) | Botões para Jogador 1 (Verde) e Jogador 2 (Vermelho) |
+| 1x | LED Verde (5mm) | Feedback visual para P1 e acertos |
+| 1x | LED Vermelho (5mm) | Feedback visual para P2 e erros |
+| 2x | Resistores 220Ω ou 330Ω | Limitação de corrente para os LEDs |
+| 1x | Buzzer Passivo/Ativo | Feedback sonoro de derrota/alerta |
+| — | Protoboard e Jumpers | Para interconexão dos circuitos |
 
 ---
 
-## 🧠 Lógica Principal do Código
+## Pinagem e Esquema de Ligação
 
-O código foi estruturado utilizando uma **Máquina de Estados** (Menu, Singleplayer, Multiplayer), o que impede que regras de um modo interfiram no outro. A função `millis()` é utilizada para medir o tempo decorrido de forma extremamente precisa sem travar o processamento do Arduino (ao contrário da função `delay()`).
+Os botões foram configurados com resistor de **`INPUT_PULLUP` interno** do microcontrolador, dispensando resistores externos nas chaves (acionamento em nível lógico baixo — `LOW`).
 
-Para o cálculo de quem vence no Multiplayer, o código avalia a diferença absoluta entre o tempo em que o jogador apertou e o "Tempo Alvo". Quem tiver a menor diferença, ganha o ponto.
+### Entradas e Saídas Digitais
+| Pino Arduino | Constante no Código | Componente | Ligação Física |
+| :---: | :--- | :--- | :--- |
+| **D2** | `BTN_P1` | Botão Jogador 1 (Verde) | Pino D2 $\leftrightarrow$ Botão $\leftrightarrow$ GND |
+| **D3** | `BTN_P2` | Botão Jogador 2 (Vermelho) | Pino D3 $\leftrightarrow$ Botão $\leftrightarrow$ GND |
+| **D8** | `LEDG` | LED Verde | Pino D8 $\rightarrow$ Resistor $\rightarrow$ Anodo (+) / Catodo (-) $\rightarrow$ GND |
+| **D9** | `LEDR` | LED Vermelho | Pino D9 $\rightarrow$ Resistor $\rightarrow$ Anodo (+) / Catodo (-) $\rightarrow$ GND |
+| **D13** | `BUZ` | Buzzer | Pino D13 $\rightarrow$ Positivo (+) / Negativo (-) $\rightarrow$ GND |
+
+### Comunicação I2C (Display LCD 16x2)
+| Pino Módulo I2C | Pino Arduino Uno/Nano | Função |
+| :---: | :---: | :--- |
+| **GND** | `GND` | Terra (Referência 0V) |
+| **VCC** | `5V` | Alimentação 5V |
+| **SDA** | `A4` | Linha de Dados Seriais I2C |
+| **SCL** | `A5` | Linha de Clock Serial I2C |
 
 ---
 
-Em Desenvolvimento, Adicionar cronometro para usuarios externos assistirem o tempo, impementar a tela de LCD.
+## Regras e Níveis do Jogo
 
+### 1. Modo Singleplayer (`P1: Solo`)
+O jogador avança pelos 4 níveis consecutivos. Se errar o intervalo ou estourar o tempo limite (*timeout*), é eliminado e retorna ao menu inicial.
 
-*Desenvolvido para fins de estudo de eletrônica, programação em C++ e lógica condicional.*
+| Nível | Janela de Acerto (Alvo) | Tempo Máximo (Timeout) |
+| :---: | :--- | :--- |
+| **Nível 1** | `3,000 s` a `7,000 s` | `8,000 s` |
+| **Nível 2** | `3,000 s` a `5,000 s` | `6,000 s` |
+| **Nível 3** | `2,500 s` a `3,000 s` | `4,000 s` |
+| **Nível 4** | Exatamente `1,000 s` | `4,000 s` |
+
+### 2. Modo Multiplayer (`P2: Duo`)
+Ambos os jogadores têm até **10 segundos após o tempo alvo** para pressionar seus botões (caso contrário, a partida é cancelada por inatividade). O sistema calcula o erro absoluto ($\vert{}t_{alvo} - t_{jogador}\vert{}$) e atribui 1 ponto ao jogador mais preciso em
