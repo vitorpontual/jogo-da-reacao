@@ -53,6 +53,7 @@ void rateMultiplayer(int timePressP1,int timePressP2) { // Função que compara 
     delay(2000); // Aguarda 2 segundos para os jogadores verem o resultado de P2
 
     if (missP1 < missP2) { // Verifica se a margem de erro do P1 foi menor que a do P2 (P1 chegou mais perto do alvo)
+        digitalWrite(LEDG, HIGH); // Acende o LED verde (cor referente ao P1)
         lcd.clear(); // Limpa a tela do LCD
         lcd.setCursor(0,0); // Posiciona o cursor na coluna 0, linha 0
         lcd.print("P1 mais preciso!"); // Exibe mensagem informando que P1 teve maior precisão
@@ -60,8 +61,8 @@ void rateMultiplayer(int timePressP1,int timePressP2) { // Função que compara 
         lcd.print("Ponto para P1"); // Informa que P1 ganhou o ponto da rodada
         pointsP1++; // Adiciona 1 ponto à pontuação geral do Jogador 1
         delay(2000); // Aguarda 2 segundos
-        digitalWrite(LEDG, HIGH); // Acende o LED verde (cor referente ao P1)
     } else if (missP2 < missP1) { // Caso contrário, verifica se a margem de erro do P2 foi menor que a do P1
+        digitalWrite(LEDR, HIGH); // Acende o LED vermelho (cor referente ao P2)
         lcd.clear(); // Limpa a tela do LCD
         lcd.setCursor(0,0); // Posiciona o cursor na coluna 0, linha 0
         lcd.print("P2 mais preciso!"); // Exibe mensagem informando que P2 teve maior precisão
@@ -69,7 +70,6 @@ void rateMultiplayer(int timePressP1,int timePressP2) { // Função que compara 
         lcd.print("Ponto para P2"); // Informa que P2 ganhou o ponto da rodada
         delay(2000); // Aguarda 2 segundos
         pointsP2++; // Adiciona 1 ponto à pontuação geral do Jogador 2
-        digitalWrite(LEDR, HIGH); // Acende o LED vermelho (cor referente ao P2)
     } else { // Caso ambos tenham exatamente a mesma margem de erro
         lcd.clear(); // Limpa a tela do LCD
         lcd.setCursor(0,0); // Posiciona o cursor na coluna 0, linha 0
@@ -91,9 +91,10 @@ void rateMultiplayer(int timePressP1,int timePressP2) { // Função que compara 
     lcd.print(pointsP2); // Exibe a pontuação atual do Jogador 2
     delay(4000); // Aguarda 4 segundos para os jogadores conferirem o placar geral
     currentLevel++; // Avança para o próximo nível/rodada
+    Serial.println(pointsP1);
 
     //Verificar se o jogo acabou
-    if (pointsP1 == 3 or pointsP2 == 3 or currentLevel <= TOTAL_LEVELS) { // Verifica se o nível atual ainda está dentro do limite total de rodadas
+    if (currentLevel <= TOTAL_LEVELS) { // Verifica se o nível atual ainda está dentro do limite total de rodadas
         startRound(); // Inicia a próxima rodada do duelo
     } else { // Caso todas as rodadas tenham sido concluídas
         lcd.clear(); // Limpa a tela do LCD
@@ -105,13 +106,13 @@ void rateMultiplayer(int timePressP1,int timePressP2) { // Função que compara 
             lcd.clear(); // Limpa a tela do LCD
             lcd.setCursor(5 , 0); // Posiciona o cursor na coluna 5, linha 0
             lcd.print("PLAYER 1"); // Exibe "PLAYER 1" centralizado na linha superior
-            lcd.setCursor(3, 1); // Posiciona o cursor na coluna 4, linha 1
+            lcd.setCursor(5, 1); // Posiciona o cursor na coluna 4, linha 1
             lcd.print("VENCEU"); // Exibe "VENCEU" na linha inferior
         } else if (pointsP2 > pointsP1) { // Caso contrário, verifica se o Jogador 2 terminou com mais pontos que o Jogador 1
             lcd.clear(); // Limpa a tela do LCD
             lcd.setCursor(5 , 0); // Posiciona o cursor na coluna 5, linha 0
             lcd.print("PLAYER 2"); // Exibe "PLAYER 2" centralizado na linha superior
-            lcd.setCursor(3, 1); // Posiciona o cursor na coluna 4, linha 1
+            lcd.setCursor(5, 1); // Posiciona o cursor na coluna 4, linha 1
             lcd.print("VENCEU"); // Exibe "VENCEU" na linha inferior
         }//Serial.println("PLAYER 2 VENCEU O JOGO"); // Fecha o bloco do P2 e mantém comentário de debug serial na mesma linha
         else { // Caso ambos tenham terminado a partida com a mesma pontuação
