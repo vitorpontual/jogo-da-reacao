@@ -2,7 +2,8 @@
 // Calcula a diferença absoluta de tempo sem risco de números negativos
 int diffCalculator(int target, int gain) { // Declara a função que recebe o tempo alvo (target) e o tempo obtido pelo jogador (gain)
     if (target > gain) return target - gain; // Se o tempo alvo for maior que o obtido, retorna a subtração (target - gain) para garantir resultado positivo
-    else return gain - target; // Caso contrário, retorna (gain - target), obtendo a diferença absoluta 
+    else if (gain > target ) return gain - target; // E se gain for maior que target, retorna (gain - target), obtendo a diferença absoluta 
+    else return 0; // Caso contrário retorna zero
 } // Fim da função diffCalculator()
 // --- LÓGICA DE TEMPOS ---
 

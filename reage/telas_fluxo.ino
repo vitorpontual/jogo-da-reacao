@@ -104,7 +104,11 @@ void startRound() { // Função que prepara e inicia uma nova rodada de jogo
     lcd.print("Valendo!!! ");
     lcd.setCursor(2,1);
     lcd.print("QUEBRA TUDO!");
+    digitalWrite(LEDR, HIGH);
+    digitalWrite(LEDG, HIGH);
     delay(2000);
+    digitalWrite(LEDR, LOW);
+    digitalWrite(LEDG, LOW);
     lcd.clear();
     startTime = millis();
 

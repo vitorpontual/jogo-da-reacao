@@ -21,7 +21,6 @@ enum gameState { // Estado para escolher o estado o modo de jogo // Cria uma enu
     MULTIPLAYER // Estado do modo de jogo para 2 jogadores
 };
  
-
 // -- VARIÁVEIS GLOBAIS --
 gameState currentState = MENU; // Armazena o estado atual do jogo, começando no MENU
 int currentLevel = 1; // Armazena o nível atual do jogador, iniciando no nível 1
@@ -39,7 +38,7 @@ int timePressP1 = 0, timePressP2 = 0; // Armazenam o tempo de reação (em ms) d
  bool p1PreviousState = false, p2PreviousState = false; // Guardam o estado dos botões na leitura anterior do loop
 
  void setup() { // Função de configuração executada uma única vez ao ligar ou resetar a placa
-    //Serial.begin(9600); // Inicia a comunicação serial na velocidade de 9600 bps (bits por segundo)
+    Serial.begin(9600); // Inicia a comunicação serial na velocidade de 9600 bps (bits por segundo)
 
     lcd.init(); // Inicializa o display LCD
     lcd.backlight(); // Liga a luz de fundo (backlight) do display LCD
@@ -78,9 +77,10 @@ int timePressP1 = 0, timePressP2 = 0; // Armazenam o tempo de reação (em ms) d
     // --- ESTADO ---
 
 
-    if(currentState == MENU) { // Verifica se o jogo está atualmente no estado MENU
+    if (currentState == MENU) { // Verifica se o jogo está atualmente no estado MENU
         if (clickP1) { // Caso contrário, verifica se apenas o Jogador 1 clicou
             currentState = SINGLEPLAYER; // Muda o estado do jogo para SINGLEPLAYER
+            digitalWrite(LEDG, HIGH);
             lcd.clear(); // Limpa a tela do LCD
             lcd.setCursor(0,0); // Posiciona o cursor na coluna 0, linha 0
             lcd.print("Modo SOLO"); // Exibe "Modo SOLO" na primeira linha do LCD
@@ -90,6 +90,7 @@ int timePressP1 = 0, timePressP2 = 0; // Armazenam o tempo de reação (em ms) d
             startRound(); // Chama a função que inicia a rodada do jogo
         } else if (clickP2) { // Caso contrário, verifica se apenas o Jogador 2 clicou
             currentState = MULTIPLAYER; // Muda o estado do jogo para MULTIPLAYER
+            digitalWrite(LEDR, HIGH);
             lcd.clear(); // Limpa a tela do LCD
             lcd.setCursor(0,0); // Posiciona o cursor na coluna 0, linha 0
             lcd.print("Modo MULTIPLAYER"); // Exibe "Modo MULTIPLAYER" na primeira linha
@@ -99,7 +100,6 @@ int timePressP1 = 0, timePressP2 = 0; // Armazenam o tempo de reação (em ms) d
             startRound(); // Chama a função que inicia a rodada do jogo
         } // Fim das verificações de clique no MENU
     } // Fim do bloco if(currentState == MENU)
-
     else if (currentState == SINGLEPLAYER) { // Caso contrário, verifica se o jogo está no modo SINGLEPLAYER
         int timePass = millis() - startTime; // Calcula o tempo decorrido desde o início da rodada
 
@@ -117,8 +117,7 @@ int timePressP1 = 0, timePressP2 = 0; // Armazenam o tempo de reação (em ms) d
     } // Fim do bloco else if(currentState == SINGLEPLAYER)
 
     else if (currentState == MULTIPLAYER) { // Caso contrário, verifica se o jogo está no modo MULTIPLAYER
-        int currentTime = millis(); // Captura o tempo atual do sistema em milissegundos
-        int timePass = currentTime - startTime; // Calcula quanto tempo se passou desde o início da rodada
+        int timePass = millis() - startTime; // Calcula quanto tempo se passou desde o início da rodada
 
         // Registra o tempo do p1 se ele apertar e ainda não tiver jogado
         if (clickP1 && !p1AlreadyPlay) { // Verifica se P1 clicou e ainda não havia registrado jogada nesta rodada
@@ -140,7 +139,7 @@ int timePressP1 = 0, timePressP2 = 0; // Armazenam o tempo de reação (em ms) d
 
         // Se ambos já apertaram, finaliza a rodada e compara
         if (p1AlreadyPlay && p2AlreadyPlay) { // Verifica se tanto P1 quanto P2 já apertaram seus botões
-            rateMultiplayer(); // Chama a função que compara os tempos e avalia quem venceu a rodada
+            rateMultiplayer(timePressP1, timePressP2); // Chama a função que compara os tempos e avalia quem venceu a rodada
         } // Fim da verificação de conclusão de ambos os jogadores
 
         int target = gainTimeTargetDuo(currentLevel); // Obtém o tempo alvo da rodada multiplayer para o nível atual

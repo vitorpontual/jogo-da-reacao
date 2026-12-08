@@ -12,7 +12,7 @@ void rateSinglePlayer(int time, bool hit){ // Função que avalia o resultado da
     if (hit) { // Verifica se o jogador acertou dentro do intervalo de tempo permitido
         digitalWrite(LEDG, HIGH); // Acende o LED verde indicando acerto
         lcd.clear(); lcd.setCursor(0 ,0); lcd.print("ACERTOU!!"); // Limpa o LCD, posiciona o cursor em (0,0) e exibe "ACERTOU!!"
-        //Serial.println("ACERTOU!"); // Linha comentada para debug serial
+        lcd.setCursor(0,1); lcd.print("Proximo nivel!!!!!");
         delay(2000); // Aguarda 2 segundos
         currentLevel++; // Incrementa o nível atual do jogador em 1
 
@@ -22,7 +22,6 @@ void rateSinglePlayer(int time, bool hit){ // Função que avalia o resultado da
             lcd.clear(); // Limpa a tela do LCD
             lcd.setCursor(0 ,0); lcd.print("PARABENS"); // Posiciona o cursor em (0,0) e exibe "PARABENS"
             lcd.setCursor(0, 1); lcd.print("Venceu TUDO!!"); // Posiciona o cursor em (0,1) e exibe "Venceu TUDO!!"
-            //Serial.println("\nPARABENS! Voce venceu todos os niveis!"); // Linha comentada para debug serial
             delay(4000); // Pausa por 4 segundos para celebrar a vitória
             backMenu(); // Chama a função que reinicia as variáveis e volta ao menu principal
         } else { // Caso ainda existam níveis a serem jogados
@@ -33,14 +32,13 @@ void rateSinglePlayer(int time, bool hit){ // Função que avalia o resultado da
         lcd.clear(); // Limpa a tela do LCD
         lcd.setCursor(4, 0); lcd.print("Melhore"); // Posiciona o cursor na coluna 4, linha 0 e exibe "Melhore"
         lcd.setCursor(2, 1); lcd.print("VOCE PERDEU"); // Posiciona o cursor na coluna 2, linha 1 e exibe "VOCE PERDEU"
-        //Serial.println("VOCE PERDEU! Fim de jogo."); // Linha comentada para debug serial
         tone(BUZ, 280, 3000); // Emite um som grave de 280 Hz no buzzer por 3000 milissegundos (3 segundos)
         delay(3000); // Aguarda 3 segundos enquanto o som toca e a mensagem é exibida
         backMenu(); // Retorna ao menu principal
     } // Fim do bloco if (hit)
 } // Fim da função rateSinglePlayer()
 
-void rateMultiplayer() { // Função que compara os tempos e define o vencedor da rodada no modo Multiplayer
+void rateMultiplayer(int timePressP1,int timePressP2) { // Função que compara os tempos e define o vencedor da rodada no modo Multiplayer
     int target = gainTimeTargetDuo(currentLevel); // Obtém o tempo alvo (em ms) estipulado para o nível atual no modo dupla
     int missP1 = diffCalculator(target, timePressP1); // Calcula a diferença absoluta (margem de erro) entre o alvo e o tempo do P1
     int missP2 = diffCalculator(target, timePressP2); // Calcula a diferença absoluta (margem de erro) entre o alvo e o tempo do P2
@@ -95,7 +93,7 @@ void rateMultiplayer() { // Função que compara os tempos e define o vencedor d
     currentLevel++; // Avança para o próximo nível/rodada
 
     //Verificar se o jogo acabou
-    if (currentLevel <= TOTAL_LEVELS) { // Verifica se o nível atual ainda está dentro do limite total de rodadas
+    if (pointsP1 == 3 or pointsP2 == 3 or currentLevel <= TOTAL_LEVELS) { // Verifica se o nível atual ainda está dentro do limite total de rodadas
         startRound(); // Inicia a próxima rodada do duelo
     } else { // Caso todas as rodadas tenham sido concluídas
         lcd.clear(); // Limpa a tela do LCD
@@ -107,14 +105,13 @@ void rateMultiplayer() { // Função que compara os tempos e define o vencedor d
             lcd.clear(); // Limpa a tela do LCD
             lcd.setCursor(5 , 0); // Posiciona o cursor na coluna 5, linha 0
             lcd.print("PLAYER 1"); // Exibe "PLAYER 1" centralizado na linha superior
-            lcd.setCursor(4, 1); // Posiciona o cursor na coluna 4, linha 1
+            lcd.setCursor(3, 1); // Posiciona o cursor na coluna 4, linha 1
             lcd.print("VENCEU"); // Exibe "VENCEU" na linha inferior
-
-        }else if (pointsP2 > pointsP1) { // Caso contrário, verifica se o Jogador 2 terminou com mais pontos que o Jogador 1
+        } else if (pointsP2 > pointsP1) { // Caso contrário, verifica se o Jogador 2 terminou com mais pontos que o Jogador 1
             lcd.clear(); // Limpa a tela do LCD
             lcd.setCursor(5 , 0); // Posiciona o cursor na coluna 5, linha 0
             lcd.print("PLAYER 2"); // Exibe "PLAYER 2" centralizado na linha superior
-            lcd.setCursor(4, 1); // Posiciona o cursor na coluna 4, linha 1
+            lcd.setCursor(3, 1); // Posiciona o cursor na coluna 4, linha 1
             lcd.print("VENCEU"); // Exibe "VENCEU" na linha inferior
         }//Serial.println("PLAYER 2 VENCEU O JOGO"); // Fecha o bloco do P2 e mantém comentário de debug serial na mesma linha
         else { // Caso ambos tenham terminado a partida com a mesma pontuação
@@ -123,8 +120,9 @@ void rateMultiplayer() { // Função que compara os tempos e define o vencedor d
             lcd.print("O JOGO TERMINOU"); // Exibe "O JOGO TERMINOU" na linha superior
             lcd.setCursor(0, 1); // Posiciona o cursor na coluna 2, linha 1
             lcd.print("EMPATADO"); // Exibe "EMPATADO" na linha inferior
+
+        }
         delay(5000); // Aguarda 5 segundos exibindo o resultado final da partida
         backMenu(); // Retorna ao menu inicial e reseta o estado do jogo
-        }
     } // Fim da verificação de fim de jogo
 } // Fim da função rateMultiplayer()1
