@@ -1,6 +1,6 @@
 // --- AVALIAÇÃO DE RESULTADOS ---
 
-void rateSinglePlayer(int time, bool hit){ // Função que avalia o resultado da rodada no modo Singleplayer, recebendo o tempo e se o jogador acertou
+void rateSinglePlayer(unsigned long time, bool hit){ // Função que avalia o resultado da rodada no modo Singleplayer, recebendo o tempo e se o jogador acertou
     lcd.clear(); // Limpa todo o conteúdo da tela do LCD
     lcd.setCursor(0,0); // Posiciona o cursor do LCD na coluna 0, linha 0
     lcd.print("Tempo do P1: "); // Exibe o texto "Tempo do P1: " na primeira linha
@@ -38,7 +38,7 @@ void rateSinglePlayer(int time, bool hit){ // Função que avalia o resultado da
     } // Fim do bloco if (hit)
 } // Fim da função rateSinglePlayer()
 
-void rateMultiplayer(int timePressP1,int timePressP2) { // Função que compara os tempos e define o vencedor da rodada no modo Multiplayer
+void rateMultiplayer(unsigned long timePressP1,unsigned long timePressP2) { // Função que compara os tempos e define o vencedor da rodada no modo Multiplayer
     int target = gainTimeTargetDuo(currentLevel); // Obtém o tempo alvo (em ms) estipulado para o nível atual no modo dupla
     int missP1 = diffCalculator(target, timePressP1); // Calcula a diferença absoluta (margem de erro) entre o alvo e o tempo do P1
     int missP2 = diffCalculator(target, timePressP2); // Calcula a diferença absoluta (margem de erro) entre o alvo e o tempo do P2
@@ -91,7 +91,6 @@ void rateMultiplayer(int timePressP1,int timePressP2) { // Função que compara 
     lcd.print(pointsP2); // Exibe a pontuação atual do Jogador 2
     delay(4000); // Aguarda 4 segundos para os jogadores conferirem o placar geral
     currentLevel++; // Avança para o próximo nível/rodada
-    Serial.println(pointsP1);
 
     //Verificar se o jogo acabou
     if (currentLevel <= TOTAL_LEVELS) { // Verifica se o nível atual ainda está dentro do limite total de rodadas
@@ -116,6 +115,8 @@ void rateMultiplayer(int timePressP1,int timePressP2) { // Função que compara 
             lcd.print("VENCEU"); // Exibe "VENCEU" na linha inferior
         }//Serial.println("PLAYER 2 VENCEU O JOGO"); // Fecha o bloco do P2 e mantém comentário de debug serial na mesma linha
         else { // Caso ambos tenham terminado a partida com a mesma pontuação
+            digitalWrite(LEDR, HIGH);
+            digitalWrite(LEDG, HIGH);
             lcd.clear(); // Limpa a tela do LCD
             lcd.setCursor(0, 0); // Posiciona o cursor na coluna 1, linha 0
             lcd.print("O JOGO TERMINOU"); // Exibe "O JOGO TERMINOU" na linha superior

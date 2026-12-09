@@ -43,11 +43,15 @@ void startRound() { // Função que prepara e inicia uma nova rodada de jogo
             lcd.clear(); // Limpa a tela do LCD
             lcd.setCursor(0, 0); // Posiciona o cursor na coluna 0, linha 0
             lcd.print("Intervalo 3 a 7"); // Informa que o intervalo de acerto é entre 3 e 7 segundos
+            lcd.setCursor(0, 1);
+            lcd.print("Ta Facil");
         } // Fecha o bloco do nível 1 e mantém comentário de debug serial
         else if (currentLevel == 2) { // Caso contrário, se estiver no nível 2
             lcd.clear(); // Limpa a tela do LCD
-            lcd.setCursor(0, 0); // Posiciona o cursor na coluna 0, linha 0
+            lcd.setCursor(0, 0); // Posiciona o cursor na coluna 0, linha 0 
             lcd.print("Invertvalo 3 a 5"); // Informa que o intervalo de acerto é entre 3 e 5 segundos
+            lcd.setCursor(0, 1);        
+            lcd.print("Desista");
         }// Fecha o bloco do nível 2 e mantém comentário de debug serial
         else if (currentLevel == 3) { // Caso contrário, se estiver no nível 3
             lcd.clear(); // Limpa a tela do LCD

@@ -24,7 +24,7 @@ enum gameState { // Estado para escolher o estado o modo de jogo // Cria uma enu
 // -- VARIÁVEIS GLOBAIS --
 gameState currentState = MENU; // Armazena o estado atual do jogo, começando no MENU
 int currentLevel = 1; // Armazena o nível atual do jogador, iniciando no nível 1
-int startTime = 0; // Armazena o momento (em milissegundos) em que a rodada começou
+unsigned long startTime = 0; // Armazena o momento (em milissegundos) em que a rodada começou
 
 // Variáveis Singleplayer
 int pointsP1 = 0; // Usado em ambos // Armazena a pontuação do Jogador 1
@@ -76,7 +76,6 @@ int timePressP1 = 0, timePressP2 = 0; // Armazenam o tempo de reação (em ms) d
 
     // --- ESTADO ---
 
-
     if (currentState == MENU) { // Verifica se o jogo está atualmente no estado MENU
         if (clickP1) { // Caso contrário, verifica se apenas o Jogador 1 clicou
             currentState = SINGLEPLAYER; // Muda o estado do jogo para SINGLEPLAYER
@@ -101,7 +100,7 @@ int timePressP1 = 0, timePressP2 = 0; // Armazenam o tempo de reação (em ms) d
         } // Fim das verificações de clique no MENU
     } // Fim do bloco if(currentState == MENU)
     else if (currentState == SINGLEPLAYER) { // Caso contrário, verifica se o jogo está no modo SINGLEPLAYER
-        int timePass = millis() - startTime; // Calcula o tempo decorrido desde o início da rodada
+        unsigned long timePass = millis() - startTime; // Calcula o tempo decorrido desde o início da rodada
 
         if (clickP1) { // Verifica se o Jogador 1 apertou o botão
             rateSinglePlayer(timePass, checkHitSingle(timePass, currentLevel)); // Avalia a jogada passando o tempo decorrido e verificando se acertou o alvo do nível
@@ -117,7 +116,7 @@ int timePressP1 = 0, timePressP2 = 0; // Armazenam o tempo de reação (em ms) d
     } // Fim do bloco else if(currentState == SINGLEPLAYER)
 
     else if (currentState == MULTIPLAYER) { // Caso contrário, verifica se o jogo está no modo MULTIPLAYER
-        int timePass = millis() - startTime; // Calcula quanto tempo se passou desde o início da rodada
+        unsigned long timePass = millis() - startTime; // Calcula quanto tempo se passou desde o início da rodada
 
         // Registra o tempo do p1 se ele apertar e ainda não tiver jogado
         if (clickP1 && !p1AlreadyPlay) { // Verifica se P1 clicou e ainda não havia registrado jogada nesta rodada
